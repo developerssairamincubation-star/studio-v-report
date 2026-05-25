@@ -1,0 +1,2864 @@
+{
+  "info": {
+    "_postman_id": "ba681cf4-6300-416c-81a4-ba34ea5996b4",
+    "name": "VideoEval Local API",
+    "description": "Generated Postman collection for the locally running VideoEval backend. The collection stores bearer tokens and common entity IDs in collection variables as requests succeed.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "apiPrefix",
+      "value": "/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "currentRole",
+      "value": ""
+    },
+    {
+      "key": "currentUserId",
+      "value": ""
+    },
+    {
+      "key": "currentUserEmail",
+      "value": ""
+    },
+    {
+      "key": "institutionId",
+      "value": ""
+    },
+    {
+      "key": "createdInstitutionId",
+      "value": ""
+    },
+    {
+      "key": "classroomId",
+      "value": ""
+    },
+    {
+      "key": "classroomJoinCode",
+      "value": ""
+    },
+    {
+      "key": "createdClassroomId",
+      "value": ""
+    },
+    {
+      "key": "createdClassroomJoinCode",
+      "value": ""
+    },
+    {
+      "key": "assignmentId",
+      "value": ""
+    },
+    {
+      "key": "seededAssignmentId",
+      "value": ""
+    },
+    {
+      "key": "criterionId",
+      "value": ""
+    },
+    {
+      "key": "criterionTwoId",
+      "value": ""
+    },
+    {
+      "key": "addedCriterionId",
+      "value": ""
+    },
+    {
+      "key": "attachmentId",
+      "value": ""
+    },
+    {
+      "key": "uploadStorageKey",
+      "value": ""
+    },
+    {
+      "key": "uploadUrl",
+      "value": ""
+    },
+    {
+      "key": "invitationId",
+      "value": ""
+    },
+    {
+      "key": "invitedStudentEmail",
+      "value": ""
+    },
+    {
+      "key": "managedUserId",
+      "value": ""
+    },
+    {
+      "key": "managedUserEmail",
+      "value": ""
+    },
+    {
+      "key": "teacherUserId",
+      "value": ""
+    },
+    {
+      "key": "studentUserId",
+      "value": ""
+    },
+    {
+      "key": "coordinatorUserId",
+      "value": ""
+    },
+    {
+      "key": "adminUserId",
+      "value": ""
+    },
+    {
+      "key": "superAdminUserId",
+      "value": ""
+    },
+    {
+      "key": "assignmentDeadlineIso",
+      "value": ""
+    },
+    {
+      "key": "assignmentExtendedDeadlineIso",
+      "value": ""
+    },
+    {
+      "key": "attachmentFileName",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Authentication and session-management requests.",
+      "item": [
+        {
+          "name": "Login as Super Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "description": "Logs in as the seeded super admin and stores the access token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"{{superAdminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"superAdminUserId\") {",
+                  "  pm.collectionVariables.set(\"superAdminUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "description": "Logs in as the seeded institution admin and stores the access token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"adminUserId\") {",
+                  "  pm.collectionVariables.set(\"adminUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "description": "Logs in as the seeded classroom coordinator.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{coordinatorEmail}}\",\n  \"password\": \"{{coordinatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"coordinatorUserId\") {",
+                  "  pm.collectionVariables.set(\"coordinatorUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Teacher",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "description": "Logs in as the seeded teacher member.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{teacherEmail}}\",\n  \"password\": \"{{teacherPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"teacherUserId\") {",
+                  "  pm.collectionVariables.set(\"teacherUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "description": "Logs in as the seeded student user.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"studentUserId\") {",
+                  "  pm.collectionVariables.set(\"studentUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Current Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/refresh",
+            "description": "Uses the refresh_token cookie stored by Postman. Keep the cookie jar enabled when using this request.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout Current Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/logout",
+            "description": "Revokes the current refresh token session and clears the stored bearer token variable."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.unset(\"accessToken\");",
+                  "pm.collectionVariables.unset(\"currentRole\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout All Sessions",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/logout-all",
+            "description": "Revokes all active refresh token sessions for the current user."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.unset(\"accessToken\");",
+                  "pm.collectionVariables.unset(\"currentRole\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register From Invitation Token (Manual)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/register",
+            "description": "Manual flow. Set the inviteToken environment variable before running this request. The API does not expose invite tokens in invitation list responses.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\",\n  \"fullName\": \"Postman Invited Student\",\n  \"password\": \"SecurePass1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.environment.get(\"inviteToken\");",
+                  "if (!token) {",
+                  "  throw new Error(\"Set the inviteToken environment variable before running this request.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"studentUserId\", json.data.user.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Forgot Password (Expected 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/forgot-password",
+            "description": "This route is intentionally stubbed in the current implementation because the Domains 1-3 schema does not include password-reset token storage.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Route is intentionally unavailable for now\", function () {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.error.code).to.eql(\"BAD_REQUEST\");",
+                  "  pm.expect(json.error.message).to.include(\"Forgot-password flow requires password reset token storage\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset Password (Expected 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/reset-password",
+            "description": "This route is intentionally stubbed in the current implementation because the Domains 1-3 schema does not include password-reset token storage.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"manual-reset-token\",\n  \"password\": \"SecurePass1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Route is intentionally unavailable for now\", function () {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.error.code).to.eql(\"BAD_REQUEST\");",
+                  "  pm.expect(json.error.message).to.include(\"Reset-password flow is not implemented\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Google Login (Expected 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/google",
+            "description": "This route is intentionally stubbed in the current implementation because Google ID-token verification is not configured locally.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"manual-google-id-token\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Route is intentionally unavailable for now\", function () {",
+                  "  pm.expect(json.success).to.eql(false);",
+                  "  pm.expect(json.error.code).to.eql(\"BAD_REQUEST\");",
+                  "  pm.expect(json.error.message).to.include(\"Google login is not implemented\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Institutions",
+      "description": "Super-admin-only institution management. Run the login request at the top of this folder first.",
+      "item": [
+        {
+          "name": "Login as Super Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{superAdminEmail}}\",\n  \"password\": \"{{superAdminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"superAdminUserId\") {",
+                  "  pm.collectionVariables.set(\"superAdminUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Institutions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions",
+            "description": "Lists all institutions. Saves the first institution ID into institutionId if needed."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Institution list is an array\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "});",
+                  "if (json.data.length > 0 && !pm.collectionVariables.get(\"institutionId\")) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Institution",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions",
+            "description": "Creates a unique institution for Postman CRUD checks.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{createdInstitutionName}}\",\n  \"domain\": \"{{createdInstitutionDomain}}\",\n  \"storageBucketName\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now();",
+                  "pm.collectionVariables.set(\"createdInstitutionName\", \"Postman Institution \" + suffix);",
+                  "pm.collectionVariables.set(\"createdInstitutionDomain\", \"postman-\" + suffix + \".edu\");",
+                  "pm.collectionVariables.set(\"createdInstitutionBucket\", \"postman-bucket-\" + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"createdInstitutionId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Created Institution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{createdInstitutionId}}",
+            "description": "Fetches the institution created by the previous request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Returned institution matches stored ID\", function () {",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get(\"createdInstitutionId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Created Institution",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{createdInstitutionId}}",
+            "description": "Updates the Postman-created institution.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{createdInstitutionName}} Updated\",\n  \"domain\": \"{{createdInstitutionDomain}}\",\n  \"storageBucketName\": \"{{createdInstitutionBucket}}\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Institution name was updated\", function () {",
+                  "  pm.expect(json.data.name).to.include(\"Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deactivate Created Institution",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{createdInstitutionId}}",
+            "description": "Soft-deactivates the institution created by Postman."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Institution is inactive\", function () {",
+                  "  pm.expect(json.data.isActive).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Users",
+      "description": "Admin/super-admin user management, including /users/me. Run the admin login request first.",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"adminUserId\") {",
+                  "  pm.collectionVariables.set(\"adminUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Current profile email matches admin email\", function () {",
+                  "  pm.expect(json.data.email).to.eql(pm.environment.get(\"adminEmail\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/me",
+            "description": "Sends a safe no-op style profile update to verify the endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Demo School Principal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Full name is present\", function () {",
+                  "  pm.expect(json.data.fullName).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Users In Institution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{institutionId}}/users?limit=100&offset=0",
+            "description": "Lists users and saves common seeded IDs for other folders."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"User list is an array\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "});",
+                  "const users = json.data;",
+                  "const byEmail = (email) => users.find((user) => user.email === email);",
+                  "const coordinator = byEmail(pm.environment.get(\"coordinatorEmail\"));",
+                  "const teacher = byEmail(pm.environment.get(\"teacherEmail\"));",
+                  "const student = byEmail(pm.environment.get(\"studentEmail\"));",
+                  "if (coordinator) pm.collectionVariables.set(\"coordinatorUserId\", coordinator.id);",
+                  "if (teacher) pm.collectionVariables.set(\"teacherUserId\", teacher.id);",
+                  "if (student) pm.collectionVariables.set(\"studentUserId\", student.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Staff User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{institutionId}}/users",
+            "description": "Creates a unique staff user for CRUD verification.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{managedUserEmail}}\",\n  \"fullName\": \"{{managedUserName}}\",\n  \"role\": \"staff\",\n  \"password\": \"VideoEval@Postman1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now();",
+                  "pm.collectionVariables.set(\"managedUserEmail\", \"postman.staff.\" + suffix + \"@example.com\");",
+                  "pm.collectionVariables.set(\"managedUserName\", \"Postman Staff \" + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"managedUserId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Created User",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/{{managedUserId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Managed user matches stored ID\", function () {",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get(\"managedUserId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Created User",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/{{managedUserId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"{{managedUserName}} Updated\",\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Managed user name was updated\", function () {",
+                  "  pm.expect(json.data.fullName).to.include(\"Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Soft Delete Created User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/users/{{managedUserId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Managed user is soft deleted\", function () {",
+                  "  pm.expect(json.data.deletedAt).to.be.ok;",
+                  "});",
+                  "pm.collectionVariables.unset(\"managedUserId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classrooms",
+      "description": "Classroom, roster, join-code, and status testing. Run the requests in order.",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"adminUserId\") {",
+                  "  pm.collectionVariables.set(\"adminUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Users In Institution",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/institutions/{{institutionId}}/users?limit=100&offset=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const users = json.data;",
+                  "const byEmail = (email) => users.find((user) => user.email === email);",
+                  "const teacher = byEmail(pm.environment.get(\"teacherEmail\"));",
+                  "const student = byEmail(pm.environment.get(\"studentEmail\"));",
+                  "const coordinator = byEmail(pm.environment.get(\"coordinatorEmail\"));",
+                  "if (teacher) pm.collectionVariables.set(\"teacherUserId\", teacher.id);",
+                  "if (student) pm.collectionVariables.set(\"studentUserId\", student.id);",
+                  "if (coordinator) pm.collectionVariables.set(\"coordinatorUserId\", coordinator.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{coordinatorEmail}}\",\n  \"password\": \"{{coordinatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"coordinatorUserId\") {",
+                  "  pm.collectionVariables.set(\"coordinatorUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Seeded Classrooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms?limit=100&offset=0",
+            "description": "Lists classrooms and stores the seeded classroom ID and join code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const classrooms = json.data;",
+                  "const seeded = classrooms.find((classroom) => classroom.joinCode === \"DEMO01\") || classrooms[0];",
+                  "if (seeded) {",
+                  "  pm.collectionVariables.set(\"classroomId\", seeded.id);",
+                  "  pm.collectionVariables.set(\"classroomJoinCode\", seeded.joinCode);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Classroom",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{createdClassroomName}}\",\n  \"subjectCode\": \"POST101\",\n  \"description\": \"Classroom created by the Postman regression collection.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const suffix = Date.now();",
+                  "pm.collectionVariables.set(\"createdClassroomName\", \"Postman Classroom \" + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"createdClassroomId\", json.data.id);",
+                  "pm.collectionVariables.set(\"createdClassroomJoinCode\", json.data.joinCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Created Classroom",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Created Classroom",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{createdClassroomName}} Updated\",\n  \"subjectCode\": \"POST201\",\n  \"description\": \"Updated by Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Created classroom name was updated\", function () {",
+                  "  pm.expect(json.data.name).to.include(\"Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reset Join Code",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/join-code/reset"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"createdClassroomJoinCode\", json.data.joinCode);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add Teacher To Created Classroom",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/teachers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{teacherUserId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Student",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"studentUserId\") {",
+                  "  pm.collectionVariables.set(\"studentUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join Created Classroom",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/join",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"joinCode\": \"{{createdClassroomJoinCode}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as Coordinator Again",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{coordinatorEmail}}\",\n  \"password\": \"{{coordinatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"coordinatorUserId\") {",
+                  "  pm.collectionVariables.set(\"coordinatorUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Created Classroom Members",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/members"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Teachers and students arrays are present\", function () {",
+                  "  pm.expect(json.data.teachers).to.be.an(\"array\");",
+                  "  pm.expect(json.data.students).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Teacher From Created Classroom",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/teachers/{{teacherUserId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Student From Created Classroom",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/students/{{studentUserId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive Created Classroom",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"archived\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Classroom is archived\", function () {",
+                  "  pm.expect(json.data.status).to.eql(\"archived\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Created Classroom",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{createdClassroomId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Classroom delete endpoint returned deleted state\", function () {",
+                  "  pm.expect(json.data.status).to.eql(\"deleted\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Invitations",
+      "description": "Invitation list/send/revoke flow. Token validation is manual because tokens are not returned by the API.",
+      "item": [
+        {
+          "name": "Login as Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{coordinatorEmail}}\",\n  \"password\": \"{{coordinatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"coordinatorUserId\") {",
+                  "  pm.collectionVariables.set(\"coordinatorUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Seeded Classrooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms?limit=100&offset=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const classrooms = json.data;",
+                  "const seeded = classrooms.find((classroom) => classroom.joinCode === \"DEMO01\") || classrooms[0];",
+                  "if (seeded) {",
+                  "  pm.collectionVariables.set(\"classroomId\", seeded.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send Invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{classroomId}}/invitations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"emails\": [\n    \"{{invitedStudentEmail}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"invitedStudentEmail\", \"postman.student.\" + Date.now() + \"@example.com\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Queued invitations count is at least one\", function () {",
+                  "  pm.expect(json.data.queued).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Invitations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{classroomId}}/invitations"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const invitations = json.data;",
+                  "const target = invitations.find((invitation) => invitation.email === pm.collectionVariables.get(\"invitedStudentEmail\")) || invitations[0];",
+                  "if (target) {",
+                  "  pm.collectionVariables.set(\"invitationId\", target.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke Invitation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/invitations/{{invitationId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Invitation is revoked\", function () {",
+                  "  pm.expect(json.data.status).to.eql(\"revoked\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Validate Invitation Token (Manual)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/invitations/validate?token={{inviteToken}}",
+            "description": "Manual step. Set inviteToken in the imported environment using an actual token captured from email or the database.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.environment.get(\"inviteToken\");",
+                  "if (!token) {",
+                  "  throw new Error(\"Set the inviteToken environment variable before running this request.\");",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Invitation validation returns a boolean flag\", function () {",
+                  "  pm.expect(json.data.isValid).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Assignments",
+      "description": "Assignment, rubric, and attachment endpoints. Run this folder in order.",
+      "item": [
+        {
+          "name": "Login as Coordinator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{coordinatorEmail}}\",\n  \"password\": \"{{coordinatorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"accessToken\", json.data.accessToken);",
+                  "pm.collectionVariables.set(\"currentRole\", json.data.user.role);",
+                  "pm.collectionVariables.set(\"currentUserId\", json.data.user.id);",
+                  "pm.collectionVariables.set(\"currentUserEmail\", json.data.user.email);",
+                  "if (json.data.user.institutionId) {",
+                  "  pm.collectionVariables.set(\"institutionId\", json.data.user.institutionId);",
+                  "}",
+                  "if (\"coordinatorUserId\") {",
+                  "  pm.collectionVariables.set(\"coordinatorUserId\", json.data.user.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Seeded Classrooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms?limit=100&offset=0"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const classrooms = json.data;",
+                  "const seeded = classrooms.find((classroom) => classroom.joinCode === \"DEMO01\") || classrooms[0];",
+                  "if (seeded) {",
+                  "  pm.collectionVariables.set(\"classroomId\", seeded.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Assignments In Classroom",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{classroomId}}/assignments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Assignments list is an array\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "});",
+                  "if (json.data.length > 0) {",
+                  "  pm.collectionVariables.set(\"seededAssignmentId\", json.data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Draft Assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/classrooms/{{classroomId}}/assignments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{assignmentTitle}}\",\n  \"description\": \"Create a short presentation about renewable energy sources, their challenges, and their social impact. Mention at least two energy sources and cite specific evidence.\",\n  \"totalMarks\": 100,\n  \"deadline\": \"{{assignmentDeadlineIso}}\",\n  \"allowResubmission\": true,\n  \"weightContentRelevance\": 50,\n  \"weightFactualAccuracy\": 30,\n  \"weightVisualRelevance\": 20,\n  \"rubricCriteria\": [\n    {\n      \"name\": \"Topic Coverage\",\n      \"description\": \"The student must cover multiple renewable energy types and explain them clearly.\",\n      \"weightPercentage\": 50,\n      \"sortOrder\": 1\n    },\n    {\n      \"name\": \"Evidence Quality\",\n      \"description\": \"The student should cite concrete evidence or real examples.\",\n      \"weightPercentage\": 30,\n      \"sortOrder\": 2\n    },\n    {\n      \"name\": \"Impact Discussion\",\n      \"description\": \"The student should discuss benefits and trade-offs for communities and the environment.\",\n      \"weightPercentage\": 20,\n      \"sortOrder\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "const deadline = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);",
+                  "const extended = new Date(now.getTime() + 10 * 24 * 60 * 60 * 1000);",
+                  "const suffix = Date.now();",
+                  "pm.collectionVariables.set(\"assignmentDeadlineIso\", deadline.toISOString());",
+                  "pm.collectionVariables.set(\"assignmentExtendedDeadlineIso\", extended.toISOString());",
+                  "pm.collectionVariables.set(\"assignmentTitle\", \"Postman Assignment \" + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"assignmentId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Created Assignment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Assignment includes rubric array\", function () {",
+                  "  pm.expect(json.data.rubricCriteria).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Assignment Metadata",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"{{assignmentTitle}} Updated\",\n  \"description\": \"Updated assignment description from Postman. Cover renewable energy types, benefits, trade-offs, and supporting evidence.\",\n  \"totalMarks\": 100,\n  \"allowResubmission\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Assignment title was updated\", function () {",
+                  "  pm.expect(json.data.title).to.include(\"Updated\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Rubric",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/rubric"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "const criteria = json.data;",
+                  "pm.test(\"Rubric has criteria\", function () {",
+                  "  pm.expect(criteria.length).to.be.at.least(1);",
+                  "});",
+                  "if (criteria[0]) pm.collectionVariables.set(\"criterionId\", criteria[0].id);",
+                  "if (criteria[1]) pm.collectionVariables.set(\"criterionTwoId\", criteria[1].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reduce First Criterion Weight",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/rubric/{{criterionId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightPercentage\": 40\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Criterion weight changed\", function () {",
+                  "  pm.expect(Number(json.data.weightPercentage)).to.eql(40);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add New Criterion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/rubric",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Evidence and Citation\",\n  \"description\": \"The student should explicitly cite credible evidence or examples.\",\n  \"weightPercentage\": 10,\n  \"sortOrder\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"addedCriterionId\", json.data.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Added Criterion",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/rubric/{{addedCriterionId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Replace Entire Rubric",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/rubric",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rubricCriteria\": [\n    {\n      \"name\": \"Topic Coverage\",\n      \"description\": \"The student must cover multiple renewable energy sources with clear explanations.\",\n      \"weightPercentage\": 40,\n      \"sortOrder\": 1\n    },\n    {\n      \"name\": \"Evidence Quality\",\n      \"description\": \"The student should cite specific evidence, examples, or case studies.\",\n      \"weightPercentage\": 35,\n      \"sortOrder\": 2\n    },\n    {\n      \"name\": \"Impact and Trade-offs\",\n      \"description\": \"The student should explain benefits, trade-offs, and social impact.\",\n      \"weightPercentage\": 25,\n      \"sortOrder\": 3\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Rubric was replaced\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "  pm.expect(json.data.length).to.eql(3);",
+                  "});",
+                  "if (json.data[0]) pm.collectionVariables.set(\"criterionId\", json.data[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publish Assignment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"published\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Assignment is published\", function () {",
+                  "  pm.expect(json.data.status).to.eql(\"published\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Extend Assignment Deadline",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/deadline",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deadline\": \"{{assignmentExtendedDeadlineIso}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Deadline is returned\", function () {",
+                  "  pm.expect(json.data.deadline).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Attachments",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/attachments"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Attachments list is an array\", function () {",
+                  "  pm.expect(json.data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Attachment Upload URL",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/attachments/upload-url",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileName\": \"{{attachmentFileName}}\",\n  \"mimeType\": \"application/pdf\",\n  \"fileSizeBytes\": 2048\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"attachmentFileName\", \"postman_notes_\" + Date.now() + \".pdf\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"attachmentId\", json.data.attachmentId);",
+                  "pm.collectionVariables.set(\"uploadStorageKey\", json.data.storageKey);",
+                  "pm.collectionVariables.set(\"uploadUrl\", json.data.uploadUrl);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirm Attachment Upload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/attachments/{{attachmentId}}/confirm",
+            "description": "This local backend currently accepts the confirmation without verifying the object exists in S3, so it can be used for API testing without uploading bytes.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fileName\": \"{{attachmentFileName}}\",\n  \"storageKey\": \"{{uploadStorageKey}}\",\n  \"mimeType\": \"application/pdf\",\n  \"fileSizeBytes\": 2048\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Attachment record was created\", function () {",
+                  "  pm.expect(json.data.id).to.eql(pm.collectionVariables.get(\"attachmentId\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Attachment Download URL",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/attachments/{{attachmentId}}/download-url"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.test(\"Download URL is returned\", function () {",
+                  "  pm.expect(json.data.downloadUrl).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Attachment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}/attachments/{{attachmentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete Assignment",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}{{apiPrefix}}/assignments/{{assignmentId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.test(\"success is true\", function () {",
+                  "  pm.expect(json.success).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.unset(\"assignmentId\");",
+                  "pm.collectionVariables.unset(\"attachmentId\");",
+                  "pm.collectionVariables.unset(\"criterionId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
