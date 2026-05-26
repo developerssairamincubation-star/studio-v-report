@@ -114,16 +114,21 @@ export async function listAccessibleClassrooms(
 ) {
   const pagination = paginationParams(query);
   const status = query.status as ClassroomStatus | undefined;
+  const academicYear = query.academicYear;
+  const sortBy = query.sortBy as 'name' | 'created' | 'academicYear' | undefined;
+  const listParams = { ...pagination, status, academicYear, sortBy };
 
   if (actor.role === 'super_admin') {
-    return listClassroomsForSuperAdmin({ ...pagination, status });
+    return listClassroomsForSuperAdmin({
+      ...listParams,
+      institutionId: query.institutionId,
+    });
   }
 
   if (actor.role === 'admin') {
     return listClassroomsForInstitution({
       institutionId: actor.institutionId!,
-      ...pagination,
-      status,
+      ...listParams,
     });
   }
 
@@ -131,16 +136,14 @@ export async function listAccessibleClassrooms(
     return listClassroomsForStaff({
       userId: actor.id,
       institutionId: actor.institutionId!,
-      ...pagination,
-      status,
+      ...listParams,
     });
   }
 
   return listClassroomsForStudent({
     userId: actor.id,
     institutionId: actor.institutionId!,
-    ...pagination,
-    status,
+    ...listParams,
   });
 }
 
@@ -150,6 +153,7 @@ export async function createNewClassroom(
     name: string;
     subjectCode?: string | null;
     description?: string | null;
+    academicYear?: string | null;
     institutionId?: string;
     coordinatorId?: string;
   },
@@ -206,6 +210,7 @@ export async function createNewClassroom(
     name: body.name,
     subjectCode: body.subjectCode ?? null,
     description: body.description ?? null,
+    academicYear: body.academicYear ?? institution.currentAcademicYear ?? null,
     joinCode: generateJoinCode(),
     actorId: actor.id,
   });
@@ -230,6 +235,7 @@ export async function patchClassroom(
     name?: string;
     subjectCode?: string | null;
     description?: string | null;
+    academicYear?: string | null;
   },
 ) {
   await assertCoordinatorAccess(classroomId, actor);

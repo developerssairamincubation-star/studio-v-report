@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Eye } from 'lucide-react';
 import { type ColumnDef } from '@tanstack/react-table';
 
@@ -19,6 +20,7 @@ export function SubmissionsTable({
   classroomId: string;
   assignmentId: string;
 }) {
+  const router = useRouter();
   const submissionsQuery = useSubmissions(assignmentId);
   const submissions = submissionsQuery.data?.data ?? [];
 
@@ -44,10 +46,20 @@ export function SubmissionsTable({
       cell: ({ row }) => formatDateTime(row.original.submittedAt),
     },
     {
+      header: 'Grade',
+      id: 'grade',
+      cell: ({ row }) =>
+        row.original.finalMarks != null ? (
+          <span className="font-medium text-surface-ink">{Number(row.original.finalMarks).toFixed(1)}</span>
+        ) : (
+          <span className="text-surface-subtle">Pending</span>
+        ),
+    },
+    {
       header: 'Actions',
       id: 'actions',
       cell: ({ row }) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           <VideoPlayerModal
             submissionId={row.original.id}
             studentName={row.original.studentName ?? undefined}
@@ -72,6 +84,9 @@ export function SubmissionsTable({
       loading={submissionsQuery.isLoading}
       emptyTitle="No submissions yet"
       emptyDescription="Students have not submitted videos for this assignment."
+      onRowClick={(row) =>
+        router.push(`/classrooms/${classroomId}/assignments/${assignmentId}/submissions/${row.id}`)
+      }
     />
   );
 }

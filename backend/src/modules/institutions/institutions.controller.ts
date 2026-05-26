@@ -35,6 +35,14 @@ export const detail = asyncHandler(async (req: Request, res: Response) => {
   return sendSuccess(res, institution);
 });
 
+export const metrics = asyncHandler(async (req: Request, res: Response) => {
+  const result = await institutionsService.getInstitutionMetricsSummary(
+    req.params.id as string,
+    req.query as Record<string, string | undefined>,
+  );
+  return sendSuccess(res, result);
+});
+
 export const update = asyncHandler(async (req: Request, res: Response) => {
   const institution = await institutionsService.patchInstitution(
     req.params.id as string,

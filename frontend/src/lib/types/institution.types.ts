@@ -3,6 +3,7 @@ export interface Institution {
   name: string;
   domain: string | null;
   storageBucketName: string | null;
+  currentAcademicYear: string | null;
   isActive: boolean;
   createdAt: string;
   updatedAt: string;
@@ -18,4 +19,14 @@ export interface CreateInstitutionPayload {
 
 export interface UpdateInstitutionPayload extends Partial<CreateInstitutionPayload> {
   isActive?: boolean;
+  currentAcademicYear?: string | null;
+}
+
+export interface InstitutionMetrics {
+  students: number;
+  teachers: number;
+  admins: number;
+  classrooms: number;
+  assignments: number;
+  academicYear: string | null;
 }

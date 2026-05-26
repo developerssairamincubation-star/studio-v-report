@@ -29,7 +29,7 @@ export function ToastViewport() {
   const dismiss = useToastStore((state) => state.dismiss);
 
   return (
-    <div className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-3">
+    <div className="pointer-events-none fixed top-4 right-4 z-[60] flex w-full max-w-sm flex-col gap-3">
       {toasts.map((toast) => {
         const variant = variantStyles[toast.variant];
         const Icon = variant.icon;

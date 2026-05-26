@@ -3,6 +3,7 @@ import type { ApiResponse, PaginatedResponse } from '../types/api.types';
 import type {
   CreateInstitutionPayload,
   Institution,
+  InstitutionMetrics,
   UpdateInstitutionPayload,
 } from '../types/institution.types';
 
@@ -30,4 +31,9 @@ export const institutionsApi = {
 
   deactivate: (id: string) =>
     apiClient.delete<ApiResponse<Institution>>(`/institutions/${id}`).then((response) => response.data.data),
+
+  getMetrics: (id: string, params?: { academicYear?: string }) =>
+    apiClient
+      .get<ApiResponse<InstitutionMetrics>>(`/institutions/${id}/metrics`, { params })
+      .then((response) => response.data.data),
 };

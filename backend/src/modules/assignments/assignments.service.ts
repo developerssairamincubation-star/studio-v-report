@@ -15,9 +15,13 @@ import {
 } from '../../shared/errors';
 import { sanitizeFileName, sanitizeText } from '../../shared/utils/crypto.util';
 import type { AssignmentStatus, AuthenticatedUser } from '../../shared/types/common.types';
-import { countActiveStudents } from '../classroom-members/members.repository';
+import { countActiveStudents, listActiveMembers } from '../classroom-members/members.repository';
+import { sendEmail } from '../../shared/email/email.service';
+import { buildAssignmentPublishedEmail } from '../../shared/email/email.templates';
+import { logger } from '../../config/logger';
 import { getClassroomAccessContext, assertTeacherOrCoordinatorAccess } from '../classrooms/classrooms.service';
 import { findInstitutionById } from '../institutions/institutions.repository';
+import { findUserById } from '../users/users.repository';
 import { countSubmissionStatsByAssignment } from '../submissions/submissions.repository';
 import {
   deleteAttachment,
@@ -279,6 +283,38 @@ export async function transitionAssignmentStatus(
   const assignment = await updateAssignmentStatus(assignmentId, status, actor.id);
   if (!assignment) {
     throw new NotFoundError('Assignment not found');
+  }
+
+  if (status === 'published') {
+    const members = await listActiveMembers(context.assignment.classroomId);
+    const students = members.filter((member) => member.role === 'student' && member.isActive);
+    const teacher = await findUserById(actor.id);
+    const deadlineLabel = new Date(assignment.deadline).toUTCString();
+
+    await Promise.all(
+      students.map(async (student) => {
+        try {
+          const template = buildAssignmentPublishedEmail({
+            fullName: student.fullName,
+            assignmentTitle: assignment.title,
+            teacherName: teacher?.fullName ?? 'Your teacher',
+            classroomName: context.classroomContext.classroom.name,
+            deadline: deadlineLabel,
+          });
+          await sendEmail({
+            to: student.email,
+            subject: template.subject,
+            text: template.text,
+            html: template.html,
+          });
+        } catch (error) {
+          logger.error(
+            { err: error, studentId: student.userId, assignmentId },
+            'Failed to send assignment published email',
+          );
+        }
+      }),
+    );
   }
 
   return assignment;

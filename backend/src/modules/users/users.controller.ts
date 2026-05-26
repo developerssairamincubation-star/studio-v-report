@@ -60,3 +60,8 @@ export const remove = asyncHandler(async (req: Request, res: Response) => {
   const user = await usersService.deleteManagedUser(req.user!, req.params.id as string);
   return sendSuccess(res, user);
 });
+
+export const sendPasswordReset = asyncHandler(async (req: Request, res: Response) => {
+  const result = await usersService.sendManagedUserPasswordReset(req.user!, req.params.id as string);
+  return sendSuccess(res, result);
+});

@@ -13,6 +13,7 @@ export interface InstitutionRecord {
   name: string;
   domain: string | null;
   storageBucketName: string | null;
+  currentAcademicYear: string | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -42,6 +43,7 @@ export async function listInstitutions(params: {
        name,
        domain,
        storage_bucket_name AS "storageBucketName",
+       current_academic_year AS "currentAcademicYear",
        is_active AS "isActive",
        created_at AS "createdAt",
        updated_at AS "updatedAt",
@@ -87,6 +89,7 @@ export async function createInstitution(
        name,
        domain,
        storage_bucket_name AS "storageBucketName",
+       current_academic_year AS "currentAcademicYear",
        is_active AS "isActive",
        created_at AS "createdAt",
        updated_at AS "updatedAt",
@@ -105,6 +108,7 @@ export async function findInstitutionById(id: string, client?: Queryable) {
        name,
        domain,
        storage_bucket_name AS "storageBucketName",
+       current_academic_year AS "currentAcademicYear",
        is_active AS "isActive",
        created_at AS "createdAt",
        updated_at AS "updatedAt",
@@ -124,6 +128,7 @@ export async function updateInstitution(
     name?: string;
     domain?: string | null;
     storageBucketName?: string | null;
+    currentAcademicYear?: string | null;
     isActive?: boolean;
     actorId: string;
   },
@@ -151,6 +156,11 @@ export async function updateInstitution(
     updates.push(`is_active = $${values.length}`);
   }
 
+  if (params.currentAcademicYear !== undefined) {
+    values.push(params.currentAcademicYear);
+    updates.push(`current_academic_year = $${values.length}`);
+  }
+
   values.push(params.actorId, id);
 
   const result = await pool.query<InstitutionRecord>(
@@ -163,6 +173,7 @@ export async function updateInstitution(
        name,
        domain,
        storage_bucket_name AS "storageBucketName",
+       current_academic_year AS "currentAcademicYear",
        is_active AS "isActive",
        created_at AS "createdAt",
        updated_at AS "updatedAt",
@@ -172,4 +183,54 @@ export async function updateInstitution(
   );
 
   return result.rows[0] ?? null;
+}
+
+export async function getInstitutionMetrics(institutionId: string, academicYear?: string) {
+  const classroomValues: unknown[] = [institutionId];
+  let classroomYearClause = '';
+
+  if (academicYear) {
+    classroomValues.push(academicYear);
+    classroomYearClause = ` AND academic_year = $${classroomValues.length}`;
+  }
+
+  const [usersResult, classroomsResult, assignmentsResult] = await Promise.all([
+    pool.query<{
+      students: string;
+      teachers: string;
+      admins: string;
+    }>(
+      `SELECT
+         COUNT(*) FILTER (WHERE role = 'student')::text AS students,
+         COUNT(*) FILTER (WHERE role = 'staff')::text AS teachers,
+         COUNT(*) FILTER (WHERE role = 'admin')::text AS admins
+       FROM users
+       WHERE institution_id = $1
+         AND deleted_at IS NULL`,
+      [institutionId],
+    ),
+    pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total
+       FROM classrooms
+       WHERE institution_id = $1
+         AND status != 'deleted'${classroomYearClause}`,
+      classroomValues,
+    ),
+    pool.query<{ total: string }>(
+      `SELECT COUNT(*)::text AS total
+       FROM assignments a
+       JOIN classrooms c ON c.id = a.classroom_id
+       WHERE c.institution_id = $1
+         AND c.status != 'deleted'${classroomYearClause}`,
+      classroomValues,
+    ),
+  ]);
+
+  return {
+    students: Number.parseInt(usersResult.rows[0]?.students ?? '0', 10),
+    teachers: Number.parseInt(usersResult.rows[0]?.teachers ?? '0', 10),
+    admins: Number.parseInt(usersResult.rows[0]?.admins ?? '0', 10),
+    classrooms: Number.parseInt(classroomsResult.rows[0]?.total ?? '0', 10),
+    assignments: Number.parseInt(assignmentsResult.rows[0]?.total ?? '0', 10),
+  };
 }

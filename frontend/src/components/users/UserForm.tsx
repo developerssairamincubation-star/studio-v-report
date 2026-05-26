@@ -17,11 +17,13 @@ export function UserForm({
   initialValues,
   onSubmit,
   loading,
+  currentUserId,
 }: {
   mode: 'create' | 'edit';
   initialValues?: Partial<User>;
   onSubmit: (payload: CreateUserPayload | UpdateUserPayload) => void;
   loading?: boolean;
+  currentUserId?: string;
 }) {
   const isCreate = mode === 'create';
   const schema = useMemo(() => (isCreate ? createUserSchema : updateUserSchema), [isCreate]);
@@ -86,7 +88,7 @@ export function UserForm({
         </Select>
       </div>
 
-      {!isCreate ? (
+      {!isCreate && initialValues?.id !== currentUserId ? (
         <div className="space-y-2">
           <Label htmlFor="isActive">Status</Label>
           <Select id="isActive" {...form.register('isActive')}>
@@ -94,6 +96,8 @@ export function UserForm({
             <option value="false">Inactive</option>
           </Select>
         </div>
+      ) : !isCreate && initialValues?.id === currentUserId ? (
+        <p className="text-sm text-surface-subtle">You cannot change your own activation status here.</p>
       ) : null}
 
       {isCreate ? (

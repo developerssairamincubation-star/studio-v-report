@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { RubricBuilder } from './RubricBuilder';
 import type { RubricCriterionDraft } from './RubricCriterionRow';
+import { DateTimePicker } from '@/components/shared/DateTimePicker';
 import { WeightSliders } from './WeightSliders';
 
 type AssignmentValues = Record<string, any>;
@@ -143,7 +144,15 @@ export function AssignmentForm({
             </div>
             <div className="space-y-2">
               <Label htmlFor="deadline">Deadline</Label>
-              <Input id="deadline" type="datetime-local" disabled={readOnly} {...form.register('deadline')} />
+              <DateTimePicker
+                id="deadline"
+                disabled={readOnly}
+                value={form.watch('deadline') ?? ''}
+                onChange={(next) => form.setValue('deadline', next, { shouldValidate: true })}
+              />
+              {form.formState.errors.deadline ? (
+                <p className="text-sm text-red-600">{String(form.formState.errors.deadline.message)}</p>
+              ) : null}
             </div>
           </div>
 

@@ -10,6 +10,7 @@ export interface Classroom {
   subjectCode: string | null;
   description: string | null;
   joinCode: string;
+  academicYear: string | null;
   status: ClassroomStatus;
   createdAt: string;
   updatedAt: string;
@@ -27,6 +28,7 @@ export interface Classroom {
 export interface CreateClassroomPayload {
   name: string;
   description?: string | null;
+  academicYear?: string | null;
   institutionId?: string;
   coordinatorId?: string;
 }
@@ -35,6 +37,7 @@ export interface UpdateClassroomPayload {
   name?: string;
   subjectCode?: string | null;
   description?: string | null;
+  academicYear?: string | null;
 }
 
 export interface ClassroomMember {

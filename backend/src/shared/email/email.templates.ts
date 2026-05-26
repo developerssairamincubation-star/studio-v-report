@@ -173,6 +173,43 @@ export function buildEvaluationCompleteEmail(params: {
   };
 }
 
+export function buildAssignmentPublishedEmail(params: {
+  fullName: string;
+  assignmentTitle: string;
+  teacherName: string;
+  classroomName: string;
+  deadline: string;
+}): EmailTemplate {
+  const safeName = escapeHtml(params.fullName);
+  const safeTitle = escapeHtml(params.assignmentTitle);
+  const safeTeacher = escapeHtml(params.teacherName);
+  const safeClassroom = escapeHtml(params.classroomName);
+  const safeDeadline = escapeHtml(params.deadline);
+
+  return {
+    subject: `New assignment: ${params.assignmentTitle}`,
+    text: [
+      `Hi ${params.fullName},`,
+      '',
+      `${params.teacherName} has assigned "${params.assignmentTitle}" in ${params.classroomName}.`,
+      `Deadline: ${params.deadline}`,
+      '',
+      'Log in to VideoEval to view the brief and submit your work.',
+      '',
+      'VideoEval',
+    ].join('\n'),
+    html: `
+      <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a;">
+        <p>Hi ${safeName},</p>
+        <p><strong>${safeTeacher}</strong> has assigned <strong>${safeTitle}</strong> in <strong>${safeClassroom}</strong>.</p>
+        <p><strong>Deadline:</strong> ${safeDeadline}</p>
+        <p>Log in to VideoEval to view the brief and submit your work.</p>
+        <p>VideoEval Team</p>
+      </div>
+    `.trim(),
+  };
+}
+
 export function buildGradePublishedEmail(params: {
   fullName: string;
   assignmentTitle: string;

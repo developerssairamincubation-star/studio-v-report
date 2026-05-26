@@ -29,4 +29,9 @@ export const usersApi = {
 
   remove: (id: string) =>
     apiClient.delete<ApiResponse<User>>(`/users/${id}`).then((response) => response.data.data),
+
+  sendPasswordReset: (id: string) =>
+    apiClient
+      .post<ApiResponse<{ sent: boolean }>>(`/users/${id}/reset-password`)
+      .then((response) => response.data.data),
 };

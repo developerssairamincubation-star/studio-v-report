@@ -26,6 +26,7 @@ export interface Submission {
   updatedAt: string;
   studentName?: string;
   studentEmail?: string;
+  finalMarks?: string | number | null;
 }
 
 export interface UploadUrlResponse {

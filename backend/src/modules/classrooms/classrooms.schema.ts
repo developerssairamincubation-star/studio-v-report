@@ -16,12 +16,16 @@ export const listClassroomsQuerySchema = z.object({
   limit: z.string().optional(),
   offset: z.string().optional(),
   status: z.enum(['active', 'archived', 'deleted']).optional(),
+  institutionId: z.string().uuid().optional(),
+  academicYear: z.string().trim().max(20).optional(),
+  sortBy: z.enum(['name', 'created', 'academicYear']).optional(),
 });
 
 export const createClassroomSchema = z.object({
   name: z.string().trim().min(1).max(255),
   subjectCode: z.string().trim().max(50).optional().nullable(),
   description: z.string().trim().max(4000).optional().nullable(),
+  academicYear: z.string().trim().max(20).optional().nullable(),
   institutionId: z.string().uuid().optional(),
   coordinatorId: z.string().uuid().optional(),
 });
@@ -31,6 +35,7 @@ export const updateClassroomSchema = z
     name: z.string().trim().min(1).max(255).optional(),
     subjectCode: z.string().trim().max(50).optional().nullable(),
     description: z.string().trim().max(4000).optional().nullable(),
+    academicYear: z.string().trim().max(20).optional().nullable(),
   })
   .refine(
     (value) => Object.values(value).some((item) => item !== undefined),

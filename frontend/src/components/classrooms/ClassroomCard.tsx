@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { BookOpenText, Users } from 'lucide-react';
 
 import { ClassroomStatusBadge } from './ClassroomStatusBadge';
@@ -16,8 +19,13 @@ export function ClassroomCard({
   onReactivate?: () => void;
   showGrades?: boolean;
 }) {
+  const router = useRouter();
+
   return (
-    <Card className="h-full">
+    <Card
+      className="h-full cursor-pointer transition-shadow hover:shadow-md"
+      onClick={() => router.push(`/classrooms/${classroom.id}`)}
+    >
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -45,21 +53,21 @@ export function ClassroomCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3" onClick={(e) => e.stopPropagation()}>
           <Link href={`/classrooms/${classroom.id}`}>
-            <Button variant="secondary">View</Button>
+            <Button variant="secondary" type="button">View</Button>
           </Link>
           <Link href={`/classrooms/${classroom.id}/assignments`}>
-            <Button variant="outline">Assignments</Button>
+            <Button variant="outline" type="button">Assignments</Button>
           </Link>
           {showGrades ? (
             <Link href={`/classrooms/${classroom.id}/grades`}>
-              <Button variant="outline">Grades</Button>
+              <Button variant="outline" type="button">Grades</Button>
             </Link>
           ) : null}
           {classroom.status === 'archived' && onReactivate ? (
             <ConfirmDialog
-              trigger={<Button variant="secondary">Reactivate</Button>}
+              trigger={<Button variant="secondary" type="button">Reactivate</Button>}
               title="Reactivate classroom?"
               description="The classroom will be restored to active status. Students and teachers will regain access."
               confirmLabel="Reactivate"

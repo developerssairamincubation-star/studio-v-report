@@ -60,3 +60,11 @@ usersRouter.delete(
   validate({ params: userIdParamsSchema }),
   usersController.remove,
 );
+
+usersRouter.post(
+  '/users/:id/reset-password',
+  authenticate,
+  authorize('admin', 'super_admin'),
+  validate({ params: userIdParamsSchema }),
+  usersController.sendPasswordReset,
+);

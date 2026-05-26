@@ -10,8 +10,18 @@ import {
 import { paginationParams } from '../../shared/utils/pagination.util';
 import type { AuthenticatedUser } from '../../shared/types/common.types';
 import { findInstitutionById } from '../institutions/institutions.repository';
+import {
+  assertForgotPasswordAllowed,
+  issuePasswordResetToken,
+  clearPasswordResetTokensForUser,
+} from '../auth/auth-ephemeral.store';
 import { findUserByEmail } from '../auth/auth.repository';
 import { revokeAllRefreshTokensForUser } from '../auth/auth.repository';
+import {
+  assertEmailDeliveryConfigured,
+  sendPasswordResetEmail,
+} from '../../shared/email/email.service';
+import { logger } from '../../config/logger';
 import {
   createInstitutionUser,
   findUserById,
@@ -199,6 +209,10 @@ export async function patchManagedUser(
 
   ensureManagedUserAccess(actor, existing);
 
+  if (actor.id === userId && body.isActive === false) {
+    throw new ForbiddenError('You cannot deactivate your own account');
+  }
+
   if (existing.role === 'super_admin') {
     throw new ForbiddenError('Super admin accounts cannot be modified from this endpoint');
   }
@@ -243,4 +257,37 @@ export async function deleteManagedUser(actor: AuthenticatedUser, userId: string
 
   await revokeAllRefreshTokensForUser(userId);
   return toUserResponse(user);
+}
+
+export async function sendManagedUserPasswordReset(actor: AuthenticatedUser, userId: string) {
+  const existing = await findUserById(userId);
+
+  if (!existing || existing.deletedAt) {
+    throw new NotFoundError('User not found');
+  }
+
+  ensureManagedUserAccess(actor, existing);
+
+  if (!existing.isActive) {
+    throw new BadRequestError('Cannot reset password for an inactive user');
+  }
+
+  await assertForgotPasswordAllowed(existing.email);
+  assertEmailDeliveryConfigured();
+
+  const { token, expiresAt } = await issuePasswordResetToken(userId);
+
+  try {
+    await sendPasswordResetEmail({
+      to: existing.email,
+      resetToken: token,
+      expiresAt,
+    });
+  } catch (error) {
+    await clearPasswordResetTokensForUser(userId);
+    logger.error({ err: error, userId }, 'Failed to send admin-initiated password reset email');
+    throw error;
+  }
+
+  return { sent: true };
 }

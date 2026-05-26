@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const createClassroomSchema = z.object({
   name: z.string().trim().min(2, 'Classroom name must be at least 2 characters').max(255),
   description: z.string().trim().max(4000).optional().or(z.literal('')),
+  academicYear: z.string().trim().max(20).optional().or(z.literal('')),
 });
 
 export const joinClassroomSchema = z.object({

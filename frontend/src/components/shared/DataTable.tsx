@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import {
   flexRender,
   getCoreRowModel,
@@ -23,8 +24,10 @@ export interface DataTableProps<TData> {
   loading?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
+  emptyAction?: ReactNode;
   /** Prepend an S.No column. Defaults to true. */
   showIndex?: boolean;
+  onRowClick?: (row: TData) => void;
 }
 
 const serialColumn = <TData,>(): ColumnDef<TData> => ({
@@ -42,7 +45,9 @@ export function DataTable<TData>({
   loading,
   emptyTitle = 'No results',
   emptyDescription = 'Nothing to display for this view yet.',
+  emptyAction,
   showIndex = true,
+  onRowClick,
 }: DataTableProps<TData>) {
   const allColumns: ColumnDef<TData>[] = showIndex
     ? [serialColumn<TData>(), ...columns]
@@ -67,7 +72,7 @@ export function DataTable<TData>({
   }
 
   if (!data.length) {
-    return <EmptyState title={emptyTitle} description={emptyDescription} />;
+    return <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
   }
 
   return (
@@ -89,7 +94,11 @@ export function DataTable<TData>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                className={onRowClick ? 'cursor-pointer hover:bg-slate-50' : undefined}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

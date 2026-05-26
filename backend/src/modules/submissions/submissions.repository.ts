@@ -27,6 +27,7 @@ export interface SubmissionRecord {
   updatedAt: Date;
   studentName?: string;
   studentEmail?: string;
+  finalMarks?: string | null;
 }
 
 export interface AssignmentSubmissionStats {
@@ -53,9 +54,11 @@ const baseSubmissionSelect = `
     s.created_at AS "createdAt",
     s.updated_at AS "updatedAt",
     u.full_name AS "studentName",
-    u.email AS "studentEmail"
+    u.email AS "studentEmail",
+    tg.final_marks AS "finalMarks"
   FROM submissions s
   JOIN users u ON u.id = s.student_id
+  LEFT JOIN teacher_grades tg ON tg.submission_id = s.id
 `;
 
 export async function findActiveSubmissionByStudent(

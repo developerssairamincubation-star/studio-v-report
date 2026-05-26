@@ -20,6 +20,7 @@ type ClassroomValues = z.infer<typeof createClassroomSchema> & {
 type ClassroomPayload = {
   name: string;
   description?: string | null;
+  academicYear?: string | null;
   institutionId?: string;
   coordinatorId?: string;
 };
@@ -53,6 +54,7 @@ export function ClassroomForm({
     defaultValues: {
       name: initialValues?.name ?? '',
       description: initialValues?.description ?? '',
+      academicYear: initialValues?.academicYear ?? '',
       institutionId: selectedInstitutionId ?? initialValues?.institutionId ?? '',
       coordinatorId: initialValues?.coordinatorId ?? '',
     },
@@ -65,6 +67,7 @@ export function ClassroomForm({
         onSubmit({
           name: values.name,
           description: values.description || null,
+          academicYear: values.academicYear?.trim() || null,
           institutionId: values.institutionId || undefined,
           coordinatorId: values.coordinatorId || undefined,
         }),
@@ -122,6 +125,11 @@ export function ClassroomForm({
         <Label htmlFor="name">Classroom Name</Label>
         <Input id="name" placeholder="Class 10-A" {...form.register('name')} />
         {form.formState.errors.name ? <p className="text-sm text-red-600">{form.formState.errors.name.message}</p> : null}
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="academicYear">Academic Year</Label>
+        <Input id="academicYear" placeholder="2025-26" {...form.register('academicYear')} />
       </div>
 
       <div className="space-y-2">

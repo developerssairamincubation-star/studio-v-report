@@ -9,7 +9,14 @@ import type {
 } from '../types/classroom.types';
 
 export const classroomsApi = {
-  list: (params?: { limit?: number; offset?: number; status?: string }) =>
+  list: (params?: {
+    limit?: number;
+    offset?: number;
+    status?: string;
+    institutionId?: string;
+    academicYear?: string;
+    sortBy?: 'name' | 'created' | 'academicYear';
+  }) =>
     apiClient.get<PaginatedResponse<Classroom>>('/classrooms', { params }).then((response) => response.data),
 
   create: (payload: CreateClassroomPayload) =>

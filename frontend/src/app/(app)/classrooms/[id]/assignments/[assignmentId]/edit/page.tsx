@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -12,14 +12,26 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { assignmentsApi } from '@/lib/api/assignments.api';
 import { useAssignment } from '@/lib/hooks/useAssignments';
+import { useAuthStore } from '@/lib/stores/auth.store';
 import { toast } from '@/lib/stores/toast.store';
 import { toDateTimeLocal } from '@/lib/utils/formatDate';
 
 export default function EditAssignmentPage() {
   const params = useParams<{ id: string; assignmentId: string }>();
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const assignmentQuery = useAssignment(params.assignmentId);
   const [deadlineInput, setDeadlineInput] = useState('');
+
+  useEffect(() => {
+    const assignment = assignmentQuery.data;
+    if (!assignment) return;
+    const canEdit = user?.role === 'super_admin' || user?.id === assignment.createdBy;
+    if (!canEdit) {
+      toast.error('Only the assignment creator can edit this assignment.');
+      router.replace(`/classrooms/${params.id}/assignments/${params.assignmentId}`);
+    }
+  }, [assignmentQuery.data, user, params.id, params.assignmentId, router]);
 
   const saveAssignment = useMutation({
     mutationFn: async (payload: Parameters<typeof assignmentsApi.create>[1]) => {

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { type ColumnDef } from '@tanstack/react-table';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
@@ -15,12 +16,18 @@ export function UserTable({
   loading,
   onDeactivate,
   onToggleStatus,
+  currentUserId,
+  addUserHref,
 }: {
   users: User[];
   loading?: boolean;
   onDeactivate: (userId: string) => Promise<unknown> | unknown;
   onToggleStatus: (userId: string, isActive: boolean) => Promise<unknown> | unknown;
+  currentUserId?: string;
+  addUserHref?: string;
 }) {
+  const router = useRouter();
+
   const columns: ColumnDef<User>[] = [
     {
       header: 'Name',
@@ -61,14 +68,14 @@ export function UserTable({
       header: 'Actions',
       id: 'actions',
       cell: ({ row }) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
           <Link href={`/users/${row.original.id}`}>
             <Button variant="soft" size="sm">View</Button>
           </Link>
           <Link href={`/users/${row.original.id}/edit`}>
             <Button variant="outline" size="sm">Edit</Button>
           </Link>
-          {row.original.isActive ? (
+          {row.original.isActive && row.original.id !== currentUserId ? (
             <ConfirmDialog
               trigger={<Button variant="soft-danger" size="sm">Deactivate</Button>}
               title="Deactivate user?"
@@ -76,7 +83,7 @@ export function UserTable({
               confirmLabel="Deactivate"
               onConfirm={() => onDeactivate(row.original.id)}
             />
-          ) : (
+          ) : !row.original.isActive ? (
             <ConfirmDialog
               trigger={<Button variant="soft" size="sm">Reactivate</Button>}
               title="Reactivate user?"
@@ -84,7 +91,7 @@ export function UserTable({
               confirmLabel="Reactivate"
               onConfirm={() => onToggleStatus(row.original.id, true)}
             />
-          )}
+          ) : null}
         </div>
       ),
     },
@@ -97,6 +104,14 @@ export function UserTable({
       loading={loading}
       emptyTitle="No users found"
       emptyDescription="Use the filters or add a new institution user."
+      emptyAction={
+        addUserHref ? (
+          <Link href={addUserHref}>
+            <Button>Add First User</Button>
+          </Link>
+        ) : undefined
+      }
+      onRowClick={(row) => router.push(`/users/${row.id}`)}
     />
   );
 }

@@ -1,11 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { type ColumnDef } from '@tanstack/react-table';
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { DataTable } from '@/components/shared/DataTable';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import type { Institution } from '@/lib/types/institution.types';
 import { formatDate } from '@/lib/utils/formatDate';
 
@@ -18,6 +20,8 @@ export function InstitutionTable({
   loading?: boolean;
   onDeactivate: (id: string) => Promise<unknown> | unknown;
 }) {
+  const router = useRouter();
+
   const columns: ColumnDef<Institution>[] = [
     {
       header: 'Name',
@@ -57,7 +61,7 @@ export function InstitutionTable({
       header: 'Actions',
       id: 'actions',
       cell: ({ row }) => (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
           <Link className="text-sm font-semibold text-brand-600" href={`/institutions/${row.original.id}`}>
             View
           </Link>
@@ -85,6 +89,12 @@ export function InstitutionTable({
       loading={loading}
       emptyTitle="No institutions yet"
       emptyDescription="Create the first institution to start onboarding schools or departments."
+      emptyAction={
+        <Link href="/institutions/new">
+          <Button>Create First Institution</Button>
+        </Link>
+      }
+      onRowClick={(row) => router.push(`/institutions/${row.id}`)}
     />
   );
 }

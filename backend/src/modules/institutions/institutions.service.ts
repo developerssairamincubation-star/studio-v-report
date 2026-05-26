@@ -3,6 +3,7 @@ import { paginationParams } from '../../shared/utils/pagination.util';
 import {
   createInstitution,
   findInstitutionById,
+  getInstitutionMetrics,
   listInstitutions,
   updateInstitution,
 } from './institutions.repository';
@@ -48,6 +49,7 @@ export async function patchInstitution(
     name?: string;
     domain?: string | null;
     storageBucketName?: string | null;
+    currentAcademicYear?: string | null;
     isActive?: boolean;
   },
   actorId: string,
@@ -66,4 +68,22 @@ export async function patchInstitution(
 
 export async function deactivateInstitution(id: string, actorId: string) {
   return patchInstitution(id, { isActive: false }, actorId);
+}
+
+export async function getInstitutionMetricsSummary(
+  id: string,
+  query: Record<string, string | undefined>,
+) {
+  const institution = await findInstitutionById(id);
+  if (!institution) {
+    throw new NotFoundError('Institution not found');
+  }
+
+  const academicYear = query.academicYear ?? institution.currentAcademicYear ?? undefined;
+  const metrics = await getInstitutionMetrics(id, academicYear);
+
+  return {
+    ...metrics,
+    academicYear: academicYear ?? null,
+  };
 }

@@ -10,6 +10,10 @@ export const listInstitutionsQuerySchema = z.object({
   isActive: z.enum(['true', 'false']).optional(),
 });
 
+export const institutionMetricsQuerySchema = z.object({
+  academicYear: z.string().trim().max(20).optional(),
+});
+
 export const createInstitutionSchema = z.object({
   name: z.string().trim().min(1).max(255),
   domain: z
@@ -23,8 +27,10 @@ export const createInstitutionSchema = z.object({
 });
 
 export const updateInstitutionSchema = createInstitutionSchema
+  .partial()
   .extend({
     isActive: z.boolean().optional(),
+    currentAcademicYear: z.string().trim().max(20).optional().nullable(),
   })
   .refine(
     (value) => Object.values(value).some((item) => item !== undefined),

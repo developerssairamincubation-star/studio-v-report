@@ -6,7 +6,14 @@ import { assignmentsApi } from '../api/assignments.api';
 import { classroomsApi } from '../api/classrooms.api';
 import { queryKeys } from '../utils/queryKeys';
 
-export function useClassrooms(params?: { limit?: number; offset?: number; status?: string }) {
+export function useClassrooms(params?: {
+  limit?: number;
+  offset?: number;
+  status?: string;
+  institutionId?: string;
+  academicYear?: string;
+  sortBy?: 'name' | 'created' | 'academicYear';
+}) {
   return useQuery({
     queryKey: queryKeys.classrooms.list(params),
     queryFn: () => classroomsApi.list(params),

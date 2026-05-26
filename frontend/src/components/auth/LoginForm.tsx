@@ -83,7 +83,7 @@ export function LoginForm() {
     <form className="space-y-5" onSubmit={handleSubmit((values) => void onSubmit(values))}>
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
-        <Input id="email" type="email" autoComplete="username" placeholder="teacher@videoeval.edu" {...register('email')} />
+        <Input id="email" type="email" autoComplete="username" autoFocus placeholder="teacher@videoeval.edu" {...register('email')} />
         {errors.email ? <p className="text-sm text-red-600">{errors.email.message}</p> : null}
       </div>
 

@@ -7,6 +7,7 @@ import * as institutionsController from './institutions.controller';
 import {
   createInstitutionSchema,
   institutionIdParamsSchema,
+  institutionMetricsQuerySchema,
   listInstitutionsQuerySchema,
   updateInstitutionSchema,
 } from './institutions.schema';
@@ -29,6 +30,11 @@ institutionsRouter.get(
   '/institutions/:id',
   validate({ params: institutionIdParamsSchema }),
   institutionsController.detail,
+);
+institutionsRouter.get(
+  '/institutions/:id/metrics',
+  validate({ params: institutionIdParamsSchema, query: institutionMetricsQuerySchema }),
+  institutionsController.metrics,
 );
 institutionsRouter.patch(
   '/institutions/:id',

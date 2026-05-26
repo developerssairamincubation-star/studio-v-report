@@ -1,6 +1,45 @@
 import { pool } from '../../db/pool';
 import type { ClassroomStatus } from '../../shared/types/common.types';
 
+export type ClassroomListParams = {
+  limit: number;
+  offset: number;
+  status?: ClassroomStatus;
+  institutionId?: string;
+  academicYear?: string;
+  sortBy?: 'name' | 'created' | 'academicYear';
+};
+
+function classroomOrderClause(sortBy: ClassroomListParams['sortBy'], alias = 'c') {
+  if (sortBy === 'created') {
+    return `${alias}.created_at DESC`;
+  }
+  if (sortBy === 'academicYear') {
+    return `${alias}.academic_year ASC NULLS LAST, ${alias}.name ASC`;
+  }
+  return `${alias}.name ASC`;
+}
+
+function appendClassroomFilters(
+  params: Pick<ClassroomListParams, 'status' | 'institutionId' | 'academicYear'>,
+  conditions: string[],
+  values: unknown[],
+  alias = 'c',
+) {
+  if (params.status) {
+    values.push(params.status);
+    conditions.push(`${alias}.status = $${values.length}`);
+  }
+  if (params.institutionId) {
+    values.push(params.institutionId);
+    conditions.push(`${alias}.institution_id = $${values.length}`);
+  }
+  if (params.academicYear) {
+    values.push(params.academicYear);
+    conditions.push(`${alias}.academic_year = $${values.length}`);
+  }
+}
+
 export interface ClassroomRecord {
   id: string;
   coordinatorId: string;
@@ -9,6 +48,7 @@ export interface ClassroomRecord {
   subjectCode: string | null;
   description: string | null;
   joinCode: string;
+  academicYear: string | null;
   status: ClassroomStatus;
   createdAt: Date;
   updatedAt: Date;
@@ -28,6 +68,7 @@ const baseClassroomSelect = `
     c.subject_code AS "subjectCode",
     c.description,
     c.join_code AS "joinCode",
+    c.academic_year AS "academicYear",
     c.status,
     c.created_at AS "createdAt",
     c.updated_at AS "updatedAt",
@@ -60,33 +101,26 @@ export async function findClassroomByJoinCode(joinCode: string) {
   return result.rows[0] ?? null;
 }
 
-export async function listClassroomsForSuperAdmin(params: {
-  limit: number;
-  offset: number;
-  status?: ClassroomStatus;
-}) {
-  const values: Array<number | string> = [];
+export async function listClassroomsForSuperAdmin(params: ClassroomListParams) {
+  const values: unknown[] = [];
   const conditions: string[] = [];
-
-  if (params.status) {
-    values.push(params.status);
-    conditions.push(`c.status = $${values.length}`);
-  }
+  appendClassroomFilters(params, conditions, values);
 
   values.push(params.limit, params.offset);
   const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+  const orderBy = classroomOrderClause(params.sortBy);
 
   const result = await pool.query<ClassroomRecord>(
     `${baseClassroomSelect}
      ${where}
-     ORDER BY c.name ASC
+     ORDER BY ${orderBy}
      LIMIT $${values.length - 1}
      OFFSET $${values.length}`,
     values,
   );
 
-  const countValues = params.status ? [params.status] : [];
-  const countWhere = params.status ? 'WHERE c.status = $1' : '';
+  const countValues = [...values.slice(0, values.length - 2)];
+  const countWhere = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
   const countResult = await pool.query<{ total: string }>(
     `SELECT COUNT(*)::text AS total
      FROM classrooms c
@@ -100,26 +134,24 @@ export async function listClassroomsForSuperAdmin(params: {
   };
 }
 
-export async function listClassroomsForInstitution(params: {
-  institutionId: string;
-  limit: number;
-  offset: number;
-  status?: ClassroomStatus;
-}) {
-  const values: Array<number | string> = [params.institutionId];
+export async function listClassroomsForInstitution(
+  params: ClassroomListParams & { institutionId: string },
+) {
+  const values: unknown[] = [params.institutionId];
   const conditions = ['c.institution_id = $1'];
-
-  if (params.status) {
-    values.push(params.status);
-    conditions.push(`c.status = $${values.length}`);
-  }
+  appendClassroomFilters(
+    { status: params.status, academicYear: params.academicYear },
+    conditions,
+    values,
+  );
 
   values.push(params.limit, params.offset);
+  const orderBy = classroomOrderClause(params.sortBy);
 
   const result = await pool.query<ClassroomRecord>(
     `${baseClassroomSelect}
      WHERE ${conditions.join(' AND ')}
-     ORDER BY c.name ASC
+     ORDER BY ${orderBy}
      LIMIT $${values.length - 1}
      OFFSET $${values.length}`,
     values,
@@ -139,25 +171,23 @@ export async function listClassroomsForInstitution(params: {
   };
 }
 
-export async function listClassroomsForStaff(params: {
-  userId: string;
-  institutionId: string;
-  limit: number;
-  offset: number;
-  status?: ClassroomStatus;
-}) {
-  const values: Array<number | string> = [params.userId, params.institutionId];
+export async function listClassroomsForStaff(
+  params: ClassroomListParams & { userId: string; institutionId: string },
+) {
+  const values: unknown[] = [params.userId, params.institutionId];
   const conditions = [
     '(c.coordinator_id = $1 OR (cm.role = \'teacher\' AND cm.removed_at IS NULL))',
     'c.institution_id = $2',
   ];
 
-  if (params.status) {
-    values.push(params.status);
-    conditions.push(`c.status = $${values.length}`);
-  }
+  appendClassroomFilters(
+    { status: params.status, academicYear: params.academicYear },
+    conditions,
+    values,
+  );
 
   values.push(params.limit, params.offset);
+  const orderBy = classroomOrderClause(params.sortBy);
 
   const query = `
     ${baseClassroomSelect}
@@ -166,7 +196,7 @@ export async function listClassroomsForStaff(params: {
      AND cm.user_id = $1
      AND cm.removed_at IS NULL
     WHERE ${conditions.join(' AND ')}
-    ORDER BY c.name ASC
+    ORDER BY ${orderBy}
     LIMIT $${values.length - 1}
     OFFSET $${values.length}
   `;
@@ -190,14 +220,10 @@ export async function listClassroomsForStaff(params: {
   };
 }
 
-export async function listClassroomsForStudent(params: {
-  userId: string;
-  institutionId: string;
-  limit: number;
-  offset: number;
-  status?: ClassroomStatus;
-}) {
-  const values: Array<number | string> = [params.userId, params.institutionId];
+export async function listClassroomsForStudent(
+  params: ClassroomListParams & { userId: string; institutionId: string },
+) {
+  const values: unknown[] = [params.userId, params.institutionId];
   const conditions = [
     'cm.user_id = $1',
     'cm.role = \'student\'',
@@ -205,19 +231,21 @@ export async function listClassroomsForStudent(params: {
     'c.institution_id = $2',
   ];
 
-  if (params.status) {
-    values.push(params.status);
-    conditions.push(`c.status = $${values.length}`);
-  }
+  appendClassroomFilters(
+    { status: params.status, academicYear: params.academicYear },
+    conditions,
+    values,
+  );
 
   values.push(params.limit, params.offset);
+  const orderBy = classroomOrderClause(params.sortBy);
 
   const query = `
     ${baseClassroomSelect}
     JOIN classroom_members cm
       ON cm.classroom_id = c.id
     WHERE ${conditions.join(' AND ')}
-    ORDER BY c.name ASC
+    ORDER BY ${orderBy}
     LIMIT $${values.length - 1}
     OFFSET $${values.length}
   `;
@@ -245,6 +273,7 @@ export async function createClassroom(params: {
   name: string;
   subjectCode: string | null;
   description: string | null;
+  academicYear?: string | null;
   joinCode: string;
   actorId: string;
 }) {
@@ -255,11 +284,12 @@ export async function createClassroom(params: {
        name,
        subject_code,
        description,
+       academic_year,
        join_code,
        created_by,
        updated_by
      )
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $7)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)
      RETURNING
        id,
        coordinator_id AS "coordinatorId",
@@ -282,6 +312,7 @@ export async function createClassroom(params: {
       params.name,
       params.subjectCode,
       params.description,
+      params.academicYear ?? null,
       params.joinCode,
       params.actorId,
     ],
@@ -296,6 +327,7 @@ export async function updateClassroom(
     name?: string;
     subjectCode?: string | null;
     description?: string | null;
+    academicYear?: string | null;
     actorId: string;
   },
 ) {
@@ -315,6 +347,11 @@ export async function updateClassroom(
   if (params.description !== undefined) {
     values.push(params.description);
     updates.push(`description = $${values.length}`);
+  }
+
+  if (params.academicYear !== undefined) {
+    values.push(params.academicYear);
+    updates.push(`academic_year = $${values.length}`);
   }
 
   values.push(params.actorId);

@@ -66,7 +66,7 @@ export default function AssignmentDetailPage() {
     onError: () => toast.error('Unable to delete this assignment.'),
   });
 
-  const canManage = user?.role === 'staff' || user?.role === 'super_admin';
+  const canManage = user?.role === 'staff' || user?.role === 'super_admin' || user?.role === 'admin';
   const isStudent = user?.role === 'student';
   const canReviewSubmissions = user ? user.role !== 'student' : false;
   const defaultTab = isStudent ? 'brief' : 'overview';
@@ -119,6 +119,9 @@ export default function AssignmentDetailPage() {
   }
 
   const assignment = assignmentQuery.data;
+  const canEdit =
+    user?.role === 'super_admin' ||
+    user?.id === assignment.createdBy;
 
   return (
     <div className="space-y-6">
@@ -132,18 +135,18 @@ export default function AssignmentDetailPage() {
       />
       <PageHeader
         title={assignment.title}
-        description={`Deadline: ${formatDateTime(assignment.deadline)} · ${assignment.totalMarks} marks`}
+        description={`Created by ${assignment.creatorName} · Deadline: ${formatDateTime(assignment.deadline)} · ${assignment.totalMarks} marks`}
         action={<AssignmentStatusBadge status={assignment.status} />}
       />
 
       <div className="flex flex-wrap gap-3">
         {statusActions}
-        {canManage ? (
+        {canEdit ? (
           <Link href={`/classrooms/${params.id}/assignments/${assignment.id}/edit`}>
             <Button variant="outline">Edit</Button>
           </Link>
         ) : null}
-        {canManage ? (
+        {canEdit ? (
           <ConfirmDialog
             trigger={<Button variant="danger">Delete</Button>}
             title="Delete assignment?"

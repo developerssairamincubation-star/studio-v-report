@@ -28,7 +28,7 @@ services:
     volumes:
       - minio_data:/data
 
-  # One-shot container that creates the videoeval-media bucket on first run
+  # One-shot container that creates required buckets on first run
   minio-setup:
     image: minio/mc:latest
     depends_on:
@@ -39,6 +39,8 @@ services:
         mc alias set local http://minio:9000 minioadmin minioadmin;
         mc mb --ignore-existing local/videoeval-media;
         mc anonymous set download local/videoeval-media;
+        mc mb --ignore-existing local/sai-school-demo;
+        mc anonymous set download local/sai-school-demo;
         exit 0;
       "
 

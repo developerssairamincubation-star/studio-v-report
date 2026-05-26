@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 
+import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Pagination } from '@/components/shared/Pagination';
 import { UserTable } from '@/components/users/UserTable';
@@ -71,6 +72,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumb items={[{ label: 'Users' }]} />
       <PageHeader
         title="Users"
         description="Manage institution-scoped admin and staff accounts. Students remain invitation-driven."
@@ -121,6 +123,8 @@ export default function UsersPage() {
       <UserTable
         users={usersQuery.data?.data ?? []}
         loading={usersQuery.isLoading}
+        currentUserId={currentUserQuery.data?.id}
+        addUserHref={institutionId ? `/users/new?institutionId=${institutionId}` : undefined}
         onDeactivate={(userId) => deactivateUser.mutateAsync(userId)}
         onToggleStatus={(userId, isActive) => updateUser.mutateAsync({ userId, payload: { isActive } })}
       />

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { InstitutionTable } from '@/components/institutions/InstitutionTable';
+import { Breadcrumb } from '@/components/shared/Breadcrumb';
 import { Pagination } from '@/components/shared/Pagination';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,7 @@ export default function InstitutionsPage() {
 
   return (
     <div className="space-y-6">
+      <Breadcrumb items={[{ label: 'Institutions' }]} />
       <PageHeader
         title="Institutions"
         description="Manage the tenancy roots for schools, departments, and rollout environments."

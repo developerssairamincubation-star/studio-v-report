@@ -128,30 +128,45 @@ export function AttachmentsPanel({
 
   const uploadFile = async (file: File) => {
     setIsUploading(true);
+    let uploadTicket: Awaited<ReturnType<typeof assignmentsApi.createUploadUrl>> | null = null;
+
     try {
-      const uploadTicket = await assignmentsApi.createUploadUrl(assignmentId, {
+      uploadTicket = await assignmentsApi.createUploadUrl(assignmentId, {
         fileName: file.name,
         mimeType: file.type,
         fileSizeBytes: file.size,
       });
+    } catch {
+      toast.error('Unable to prepare upload for this attachment.');
+      setIsUploading(false);
+      return;
+    }
 
+    try {
       await axios.put(uploadTicket.uploadUrl, file, {
         headers: {
           'Content-Type': file.type || 'application/octet-stream',
         },
+        validateStatus: (status) => status >= 200 && status < 300,
       });
+    } catch {
+      toast.error('Unable to upload file to storage. The attachment was not saved.');
+      setIsUploading(false);
+      return;
+    }
 
+    try {
       await assignmentsApi.confirmUpload(assignmentId, uploadTicket.attachmentId, {
         fileName: file.name,
         storageKey: uploadTicket.storageKey,
         mimeType: file.type,
         fileSizeBytes: file.size,
       });
-
       toast.success('Attachment uploaded.');
       await onRefresh();
     } catch {
-      toast.error('Unable to upload this attachment.');
+      toast.error('File uploaded but failed to confirm. Refresh the page to verify.');
+      await onRefresh();
     } finally {
       setIsUploading(false);
     }

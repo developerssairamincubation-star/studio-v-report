@@ -23,6 +23,10 @@ export function InstitutionCard({ institution }: { institution: Institution }) {
       <CardContent className="space-y-4">
         <dl className="grid gap-3 text-sm md:grid-cols-2">
           <div>
+            <dt className="text-surface-subtle">Current academic year</dt>
+            <dd className="font-medium text-surface-ink">{institution.currentAcademicYear || 'Not set'}</dd>
+          </div>
+          <div>
             <dt className="text-surface-subtle">Storage bucket</dt>
             <dd className="font-medium text-surface-ink">{institution.storageBucketName || 'Default bucket'}</dd>
           </div>
