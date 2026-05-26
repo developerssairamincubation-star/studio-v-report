@@ -52,6 +52,14 @@ export function useSubmissionDetail(submissionId: string | null, enabled = true)
   });
 }
 
+export function useSubmissionReport(submissionId: string, enabled = true) {
+  return useQuery({
+    queryKey: [...queryKeys.submissions.detail(submissionId), 'report'],
+    queryFn: () => submissionsApi.getReport(submissionId),
+    enabled: enabled && Boolean(submissionId),
+  });
+}
+
 export function useVideoUpload(assignmentId: string) {
   const queryClient = useQueryClient();
 

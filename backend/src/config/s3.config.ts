@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 
 import { PutObjectCommand, GetObjectCommand, DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import type { PutObjectCommandInput } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 import { config } from './app.config';
@@ -28,6 +29,13 @@ export function buildAttachmentStorageKey(params: {
   fileName: string;
 }): string {
   return `attachments/${params.institutionId}/${params.assignmentId}/${params.attachmentId}_${params.fileName}`;
+}
+
+export function buildScreenshotStorageKey(params: {
+  submissionId: string;
+  frameNumber: number;
+}): string {
+  return `screenshots/${params.submissionId}/frame_${String(params.frameNumber).padStart(2, '0')}.jpg`;
 }
 
 export function buildSubmissionStorageKey(params: {
@@ -69,6 +77,22 @@ export async function createDownloadUrl(params: {
     }),
     { expiresIn: config.PRESIGNED_DOWNLOAD_EXPIRY_SECONDS },
   );
+}
+
+export async function uploadFileToS3(params: {
+  bucket: string;
+  key: string;
+  filePath: string;
+  contentType?: string;
+}): Promise<void> {
+  const body = fs.readFileSync(params.filePath);
+  const input: PutObjectCommandInput = {
+    Bucket: params.bucket,
+    Key: params.key,
+    Body: body,
+    ContentType: params.contentType ?? 'image/jpeg',
+  };
+  await s3Client.send(new PutObjectCommand(input));
 }
 
 export async function deleteFromS3(params: { bucket: string; key: string }): Promise<void> {

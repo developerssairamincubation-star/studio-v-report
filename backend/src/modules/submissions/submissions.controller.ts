@@ -3,6 +3,7 @@ import type { Request, Response } from 'express';
 import { asyncHandler } from '../../shared/utils/asyncHandler.util';
 import { sendSuccess } from '../../shared/utils/response.util';
 import * as submissionsService from './submissions.service';
+import { getSubmissionReport } from './report.service';
 
 export const requestUploadUrl = asyncHandler(async (req: Request, res: Response) => {
   const result = await submissionsService.requestSubmissionUploadUrl(
@@ -63,5 +64,10 @@ export const videoUrl = asyncHandler(async (req: Request, res: Response) => {
     req.user!,
     req.params.id as string,
   );
+  return sendSuccess(res, result);
+});
+
+export const report = asyncHandler(async (req: Request, res: Response) => {
+  const result = await getSubmissionReport(req.user!, req.params.id as string);
   return sendSuccess(res, result);
 });

@@ -8,6 +8,7 @@ import type { SubmissionStatus } from '@/lib/types/submission.types';
 import { VideoUploader } from './VideoUploader';
 import { SubmissionStatusTracker } from './SubmissionStatusTracker';
 import { VideoPlayerModal } from './VideoPlayerModal';
+import { ReportCardButton } from './ReportCardModal';
 
 const IN_FLIGHT: SubmissionStatus[] = ['pending', 'queued', 'transcribing', 'analyzing', 'scoring'];
 
@@ -64,7 +65,14 @@ export function MySubmissionPanel({
         />
       </div>
       {submission.status === 'graded' ? (
-        <StudentResultsPanel submissionId={submission.id} totalMarks={totalMarks} />
+        <div className="space-y-4">
+          <StudentResultsPanel submissionId={submission.id} totalMarks={totalMarks} />
+          <ReportCardButton
+            submissionId={submission.id}
+            label="View Full Report Card"
+            variant="secondary"
+          />
+        </div>
       ) : (
         <Card>
           <CardHeader>

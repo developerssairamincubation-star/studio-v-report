@@ -54,3 +54,10 @@ submissionsRouter.get(
   validate({ params: submissionIdParamsSchema }),
   submissionsController.videoUrl,
 );
+
+submissionsRouter.get(
+  '/submissions/:id/report',
+  authenticate,
+  validate({ params: submissionIdParamsSchema }),
+  submissionsController.report,
+);

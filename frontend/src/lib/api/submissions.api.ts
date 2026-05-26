@@ -1,6 +1,6 @@
 import { apiClient } from './axios';
 import type { ApiResponse, PaginatedResponse } from '../types/api.types';
-import type { Submission, UploadUrlResponse } from '../types/submission.types';
+import type { Submission, SubmissionReport, UploadUrlResponse } from '../types/submission.types';
 
 export const submissionsApi = {
   requestUploadUrl: (
@@ -44,6 +44,11 @@ export const submissionsApi = {
   getVideoUrl: (submissionId: string) =>
     apiClient
       .get<ApiResponse<{ videoUrl: string; expiresIn: number }>>(`/submissions/${submissionId}/video-url`)
+      .then((response) => response.data.data),
+
+  getReport: (submissionId: string) =>
+    apiClient
+      .get<ApiResponse<SubmissionReport>>(`/submissions/${submissionId}/report`)
       .then((response) => response.data.data),
 
   uploadToS3: (

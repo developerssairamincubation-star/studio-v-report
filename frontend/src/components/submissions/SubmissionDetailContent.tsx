@@ -16,6 +16,7 @@ import { useSubmissionDetail } from '@/lib/hooks/useSubmissions';
 import { formatDateTime } from '@/lib/utils/formatDate';
 import { SubmissionStatusBadge } from './SubmissionStatusBadge';
 import { VideoPlayerModal } from './VideoPlayerModal';
+import { ReportCardButton } from './ReportCardModal';
 
 export function SubmissionDetailContent({
   classroomId,
@@ -65,13 +66,19 @@ export function SubmissionDetailContent({
                 {assignment.title} · Submitted {formatDateTime(submission.submittedAt)}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               <VideoPlayerModal
                 submissionId={submission.id}
                 studentName={submission.studentName ?? undefined}
                 triggerLabel="Watch Video"
                 triggerVariant="soft"
               />
+              {(submission.status === 'evaluated' || submission.status === 'graded') ? (
+                <ReportCardButton
+                  submissionId={submission.id}
+                  label={submission.status === 'graded' ? 'Report Card' : 'AI Report'}
+                />
+              ) : null}
               <SubmissionStatusBadge status={submission.status} />
             </div>
           </div>

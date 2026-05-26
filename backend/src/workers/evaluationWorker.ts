@@ -1,12 +1,15 @@
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 
+import ffmpeg from 'fluent-ffmpeg';
+import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 import { Worker, type Job } from 'bullmq';
 
 import { config } from '../config/app.config';
 import { logger } from '../config/logger';
 import { bullMqConnection } from '../config/redis.config';
-import { downloadFromS3 } from '../config/s3.config';
+import { buildScreenshotStorageKey, downloadFromS3, uploadFileToS3 } from '../config/s3.config';
 import { findAssignmentById } from '../modules/assignments/assignments.repository';
 import { listRubricCriteria } from '../modules/assignments/rubric.repository';
 import { insertEvaluationResult } from '../modules/evaluations/evaluations.repository';
@@ -15,9 +18,61 @@ import {
   updateSubmissionRetryCount,
   updateSubmissionStatus,
 } from '../modules/submissions/submissions.repository';
+import { insertScreenshots } from '../modules/submissions/screenshots.repository';
 import { notificationQueue } from '../queues/notification.queue';
 import { getAIProvider } from '../services/ai/providerFactory';
 import type { EvaluationJobData } from '../queues/evaluation.queue';
+
+ffmpeg.setFfmpegPath(ffmpegInstaller.path);
+
+const SCREENSHOT_COUNT = 5;
+
+async function captureScreenshots(
+  videoPath: string,
+  submissionId: string,
+): Promise<Array<{ frameNumber: number; filePath: string; capturedAtSeconds: number }>> {
+  const screenshotDir = path.join(os.tmpdir(), `screenshots_${submissionId}_${Date.now()}`);
+  fs.mkdirSync(screenshotDir, { recursive: true });
+
+  // Get video duration first so we can space frames evenly
+  const durationSeconds = await new Promise<number>((resolve, reject) => {
+    ffmpeg.ffprobe(videoPath, (err, metadata) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve(metadata.format.duration ?? 30);
+    });
+  });
+
+  const interval = durationSeconds / (SCREENSHOT_COUNT + 1);
+  const timestamps = Array.from({ length: SCREENSHOT_COUNT }, (_, i) =>
+    Math.round(interval * (i + 1)),
+  );
+
+  const results: Array<{ frameNumber: number; filePath: string; capturedAtSeconds: number }> = [];
+
+  for (let i = 0; i < timestamps.length; i++) {
+    const ts = timestamps[i];
+    const filePath = path.join(screenshotDir, `frame_${String(i + 1).padStart(2, '0')}.jpg`);
+
+    await new Promise<void>((resolve, reject) => {
+      ffmpeg(videoPath)
+        .seekInput(ts)
+        .outputOptions(['-vframes 1', '-q:v 3', '-hide_banner', '-loglevel error'])
+        .output(filePath)
+        .on('end', () => resolve())
+        .on('error', reject)
+        .run();
+    });
+
+    if (fs.existsSync(filePath)) {
+      results.push({ frameNumber: i + 1, filePath, capturedAtSeconds: ts });
+    }
+  }
+
+  return results;
+}
 
 const worker = new Worker<EvaluationJobData>(
   'video-evaluation',
@@ -136,6 +191,57 @@ const worker = new Worker<EvaluationJobData>(
       });
 
       await updateSubmissionStatus(submissionId, 'evaluated', { evaluatedAt: new Date() });
+
+      // Capture screenshots in the background — non-fatal if it fails
+      try {
+        const frames = await captureScreenshots(videoPath, submissionId);
+        const screenshotRecords: Array<{
+          submissionId: string;
+          storageKey: string;
+          frameNumber: number;
+          capturedAtSeconds: number;
+        }> = [];
+
+        for (const frame of frames) {
+          const storageKey = buildScreenshotStorageKey({
+            submissionId,
+            frameNumber: frame.frameNumber,
+          });
+          await uploadFileToS3({
+            bucket: config.AWS_S3_BUCKET,
+            key: storageKey,
+            filePath: frame.filePath,
+            contentType: 'image/jpeg',
+          });
+          screenshotRecords.push({
+            submissionId,
+            storageKey,
+            frameNumber: frame.frameNumber,
+            capturedAtSeconds: frame.capturedAtSeconds,
+          });
+        }
+
+        if (screenshotRecords.length > 0) {
+          await insertScreenshots(screenshotRecords);
+          logger.info({ submissionId, count: screenshotRecords.length }, 'Screenshots stored');
+        }
+
+        // Clean up temp screenshot files
+        for (const frame of frames) {
+          if (fs.existsSync(frame.filePath)) {
+            fs.unlinkSync(frame.filePath);
+          }
+        }
+        if (frames.length > 0) {
+          const screenshotDir = path.dirname(frames[0].filePath);
+          if (fs.existsSync(screenshotDir)) {
+            fs.rmdirSync(screenshotDir);
+          }
+        }
+      } catch (screenshotErr) {
+        logger.warn({ submissionId, screenshotErr }, 'Screenshot capture failed (non-fatal)');
+      }
+
       await notificationQueue.add('evaluation_complete', {
         type: 'evaluation_complete',
         submissionId,
